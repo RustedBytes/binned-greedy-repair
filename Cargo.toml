@@ -1,0 +1,20 @@
+[package]
+name = "binned-greedy-repair"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Fast binned greedy repair heuristics for 0/1 knapsack, with an XDP comparison solver."
+readme = "README.md"
+license = "Apache-2.0"
+repository = "https://github.com/GoingBytes/binned-greedy-repair"
+keywords = ["knapsack", "heuristic", "optimization", "algorithm", "xdp"]
+categories = ["algorithms", "science"]
+exclude = ["/target", "/.github", "/Cargo.lock"]
+
+[lib]
+name = "binned_greedy_repair"
+path = "src/lib.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
