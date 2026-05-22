@@ -1,5 +1,7 @@
 # Binned Greedy Repair
 
+[![Crates.io Version](https://img.shields.io/crates/v/binned-greedy-repair)](https://crates.io/crates/binned-greedy-repair)
+
 Fast approximate solvers for non-negative 0/1 knapsack instances.
 
 This crate provides:
