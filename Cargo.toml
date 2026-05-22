@@ -15,6 +15,11 @@ exclude = ["/target", "/.github", "/Cargo.lock"]
 name = "binned_greedy_repair"
 path = "src/lib.rs"
 
+[features]
+default = []
+# Enables the nightly-only `std::simd` density preparation path.
+portable-simd = []
+
 [profile.release]
 lto = "thin"
 codegen-units = 1

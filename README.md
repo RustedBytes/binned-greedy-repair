@@ -80,6 +80,15 @@ cargo run --release --example compare -- --n 100000 --trials 3 --xdp-g 12 --bgr-
 cargo run --release --example compare -- --n 10000 --trials 5 --csv > comparison.csv
 ```
 
+## SIMD
+
+Density preparation precomputes `profit / weight` once before sorting. On nightly Rust, enable
+`std::simd` acceleration for that step with:
+
+```sh
+cargo +nightly run --release --features portable-simd --example compare -- --n 100000 --trials 3
+```
+
 ## Implementations
 
 - in Go: https://github.com/GoingBytes/binned-greedy-repair

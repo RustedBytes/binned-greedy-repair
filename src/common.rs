@@ -3,6 +3,7 @@ use crate::{InputError, Item, Solution};
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct IndexedItem {
     pub item: Item,
+    pub density: f64,
     pub original_index: usize,
 }
 
@@ -14,9 +15,11 @@ pub(crate) fn prepare_items(input: &[Item], capacity: f64) -> Result<Vec<Indexed
         validate_item(index, item)?;
         items.push(IndexedItem {
             item,
+            density: 0.0,
             original_index: index,
         });
     }
+    fill_densities(&mut items);
     sort_by_density(&mut items);
     Ok(items)
 }
@@ -121,12 +124,45 @@ fn validate_item(index: usize, item: Item) -> Result<(), InputError> {
 
 fn sort_by_density(items: &mut [IndexedItem]) {
     items.sort_by(|a, b| {
-        density(b.item)
-            .total_cmp(&density(a.item))
+        b.density
+            .total_cmp(&a.density)
             .then_with(|| b.item.profit.total_cmp(&a.item.profit))
             .then_with(|| a.item.weight.total_cmp(&b.item.weight))
             .then_with(|| a.original_index.cmp(&b.original_index))
     });
+}
+
+#[cfg(feature = "portable-simd")]
+fn fill_densities(items: &mut [IndexedItem]) {
+    use std::simd::{cmp::SimdPartialEq, Select, Simd};
+
+    const LANES: usize = 8;
+
+    let zero = Simd::<f64, LANES>::splat(0.0);
+    let infinity = Simd::<f64, LANES>::splat(f64::INFINITY);
+
+    let mut chunks = items.chunks_exact_mut(LANES);
+
+    for chunk in &mut chunks {
+        let profits = Simd::from_array(std::array::from_fn(|i| chunk[i].item.profit));
+        let weights = Simd::from_array(std::array::from_fn(|i| chunk[i].item.weight));
+        let densities = weights.simd_eq(zero).select(infinity, profits / weights);
+
+        for (indexed, density) in chunk.iter_mut().zip(densities.to_array()) {
+            indexed.density = density;
+        }
+    }
+
+    for indexed in chunks.into_remainder() {
+        indexed.density = density(indexed.item);
+    }
+}
+
+#[cfg(not(feature = "portable-simd"))]
+fn fill_densities(items: &mut [IndexedItem]) {
+    for indexed in items {
+        indexed.density = density(indexed.item);
+    }
 }
 
 fn density(item: Item) -> f64 {

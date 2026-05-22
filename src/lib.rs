@@ -1,3 +1,5 @@
+#![cfg_attr(feature = "portable-simd", feature(portable_simd))]
+
 //! Fast approximate solvers for 0/1 knapsack instances.
 //!
 //! The crate exposes two solvers:
